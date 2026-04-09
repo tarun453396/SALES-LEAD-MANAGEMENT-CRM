@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesFlow CRM | Premium</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Ionicons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <!-- Auth Container -->
+    <div id="auth-container">
+        <div class="auth-form glass">
+            <h2>SalesFlow CRM</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-email" class="form-control" required placeholder="admin@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" class="form-control" required placeholder="admin">
+                </div>
+                <button type="submit" class="btn">Sign In</button>
+            </form>
+            <p id="login-error" style="color: var(--danger); margin-top: 10px; display: none;"></p>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app-container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar glass">
+            <div class="logo">SalesFlow</div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-target="dashboard-view">
+                    <ion-icon name="grid-outline"></ion-icon> Dashboard
+                </li>
+                <li class="nav-item" data-target="leads-view">
+                    <ion-icon name="people-outline"></ion-icon> All Leads
+                </li>
+                <li class="nav-item" data-target="kanban-view">
+                    <ion-icon name="file-tray-stacked-outline"></ion-icon> Pipeline
+                </li>
+                <li class="nav-item" data-target="analytics-view">
+                    <ion-icon name="bar-chart-outline"></ion-icon> Analytics & Reports
+                </li>
+            </ul>
+            <div class="user-profile">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-color); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        <span id="user-initials">A</span>
+                    </div>
+                    <div>
+                        <div id="user-name" style="font-weight: 500;">User Name</div>
+                        <div id="user-role" style="font-size: 12px; color: var(--text-secondary);">Role</div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-secondary" style="margin-top: 16px; padding: 8px;">Logout</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <h1 class="page-title" id="page-title">Dashboard</h1>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-secondary" id="import-btn"><ion-icon name="cloud-upload-outline"></ion-icon> Import</button>
+                    <button class="btn" id="new-lead-btn">+ New Lead</button>
+                </div>
+            </div>
+
+            <!-- View: Dashboard -->
+            <div id="dashboard-view" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-title">Total Leads</div>
+                        <div class="stat-value" id="stat-total-leads">0</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-title">Active Deals</div>
+                        <div class="stat-value" id="stat-active-deals">0</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-title">Conversion Rate</div>
+                        <div class="stat-value" id="stat-conv-rate">0%</div>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 24px; flex: 1;">
+                    <h3 style="margin-bottom: 16px;">Recent Activities</h3>
+                    <ul id="activity-feed" style="list-style: none;">
+                        <li style="color: var(--text-secondary);">Activities track loaded events...</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- View: Leads List -->
+            <div id="leads-view" class="view-section">
+                <!-- Advanced Filters -->
+                <div class="glass" style="padding: 16px; margin-bottom: 24px; display: flex; gap: 16px; align-items: center;">
+                    <input type="text" id="filter-search" class="form-control" placeholder="Search name or company..." style="width: 250px;">
+                    <select id="filter-status" class="form-control" style="width: 150px;">
+                        <option value="">All Statuses</option>
+                        <option value="New">New</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Qualified">Qualified</option>
+                        <option value="Proposal">Proposal</option>
+                        <option value="Negotiation">Negotiation</option>
+                        <option value="Won">Won</option>
+                        <option value="Lost">Lost</option>
+                    </select>
+                    <select id="filter-industry" class="form-control" style="width: 150px;">
+                        <option value="">All Industries</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Healthcare">Healthcare</option>
+                    </select>
+                </div>
+                <div class="glass data-table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Company</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th>Quick Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- View: Kanban -->
+            <div id="kanban-view" class="view-section">
+                <div class="kanban-board" id="kanban-board"></div>
+            </div>
+            
+            <!-- View: Analytics & Reports -->
+            <div id="analytics-view" class="view-section">
+                <button class="btn btn-secondary" onclick="window.print()" style="width: max-content; margin-bottom: 16px;">Export Report PDF</button>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                    <div class="glass" style="padding: 24px;">
+                        <h3>Sales Pipeline Funnel</h3>
+                        <div id="funnel-chart" style="margin-top: 20px;"></div>
+                    </div>
+                    <div class="glass" style="padding: 24px;">
+                        <h3>Win / Loss Analysis</h3>
+                        <canvas id="winLossChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 24px; margin-top: 24px;">
+                    <h3>Real-time Lead Trend (Last 30 Days)</h3>
+                    <div style="height: 300px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 24px; margin-top: 24px;">
+                    <h3>Team Leaderboard</h3>
+                    <p style="color: var(--text-secondary); margin-top: 10px;">
+                        Admin: 12 Leads Created, 0 Deals Won
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Lead Details View -->
+    <div id="lead-details-modal" class="modal-overlay">
+        <div class="modal-content glass" style="width: 800px; height: 80vh; overflow-y: auto;">
+            <button class="close-modal" id="close-details-modal">&times;</button>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h2 id="det-name" style="margin-bottom: 8px;">Lead Name</h2>
+                    <p id="det-company" style="color: var(--text-secondary); margin-bottom: 16px;">Company</p>
+                </div>
+                <div class="status-badge" id="det-status" style="font-size: 16px;">New</div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <div class="glass" style="padding: 16px;">
+                    <h4>Info</h4>
+                    <p><strong>Email:</strong> <span id="det-email"></span> <a href="#" id="det-mail-btn"><ion-icon name="mail-outline"></ion-icon></a></p>
+                    <p><strong>Phone:</strong> <span id="det-phone"></span> <a href="#" id="det-call-btn"><ion-icon name="call-outline"></ion-icon></a></p>
+                    <p><strong>Industry:</strong> <span id="det-industry"></span></p>
+                    <p><strong>Source:</strong> <span id="det-source"></span></p>
+                    <p><strong>Score:</strong> <span id="det-score"></span></p>
+                </div>
+                <div class="glass" style="padding: 16px;">
+                    <h4>Quick Actions</h4>
+                    <button class="btn btn-secondary" style="margin-bottom: 8px;" id="schedule-meeting-btn"><ion-icon name="calendar-outline"></ion-icon> Schedule Meeting</button>
+                    <div id="meeting-links" style="font-size: 12px; margin-bottom: 8px;"></div>
+                    <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 8px 0;">
+                    <form id="add-interaction-form" style="display: flex; gap: 8px;">
+                        <input type="text" id="int-note" class="form-control" placeholder="Add note...">
+                        <button type="submit" class="btn" style="width: auto; padding: 8px 16px;">Add</button>
+                    </form>
+                </div>
+            </div>
+
+            <h4>Interaction Timeline & Activity Log</h4>
+            <div class="glass" style="padding: 16px; margin-top: 12px;">
+                <ul id="det-timeline" style="list-style: none; padding-left: 10px; border-left: 2px solid var(--glass-border);"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Lead -->
+    <div id="new-lead-modal" class="modal-overlay">
+        <div class="modal-content glass">
+            <button class="close-modal" id="close-lead-modal">&times;</button>
+            <h2 style="margin-bottom: 24px;">Add New Lead</h2>
+            <form id="new-lead-form">
+                <div class="form-group">
+                    <label>Name</label><input type="text" id="nl-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Company</label><input type="text" id="nl-company" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label><input type="email" id="nl-email" class="form-control" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group"><label>Phone</label><input type="text" id="nl-phone" class="form-control"></div>
+                    <div class="form-group">
+                        <label>Source</label>
+                        <select id="nl-source" class="form-control">
+                            <option value="Organic">Organic</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Referral">Referral</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Industry</label><input type="text" id="nl-industry" class="form-control">
+                </div>
+                <button type="submit" class="btn">Create Lead</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal: Import -->
+    <div id="import-modal" class="modal-overlay">
+        <div class="modal-content glass">
+            <button class="close-modal" id="close-import-modal">&times;</button>
+            <h2 style="margin-bottom: 24px;">Import Leads</h2>
+            <form id="import-form">
+                <div class="form-group">
+                    <label>CSV/Excel File</label><input type="file" id="import-file" class="form-control" accept=".csv, .xlsx" required>
+                </div>
+                <button type="submit" class="btn" id="upload-btn">Upload</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
